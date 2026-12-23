@@ -1,277 +1,161 @@
 'use client';
-import { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import type { AchievementsData } from '@/types';
+import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import type { AchievementsData, Credential, CredentialCategory } from '@/types';
+import Reveal from '@/components/ui/Reveal';
+import SectionHeading from '@/components/ui/SectionHeading';
+import SpotlightCard from '@/components/ui/SpotlightCard';
+import { useSciFiAudio } from '@/hooks/useSciFiAudio';
+import { cn } from '@/lib/cn';
 
-interface CarouselItem {
-  id: string;
-  title: string;
-  description?: string;
-  image: string;
-  isFeatured?: boolean;
-}
+const FILTERS: ('All' | CredentialCategory)[] = ['All', 'Engineering', 'Frontend', 'Backend', 'AI & Python', 'Cloud'];
 
-function getOffset(index: number, active: number, total: number): number {
-  let offset = index - active;
-  if (offset > total / 2) offset -= total;
-  if (offset < -total / 2) offset += total;
-  return offset;
-}
-
-function isPdf(path: string) { return path.toLowerCase().endsWith('.pdf'); }
-
-const EASE: [number, number, number, number] = [0.25, 0.46, 0.45, 0.94];
-const CARD_TRANSITION = { type: 'tween' as const, duration: 0.45, ease: EASE };
-
-/** Clips any scrollbar by making the iframe slightly larger than its clipping container */
-function NoScrollPreview({ src, title, interactive = false }: { src: string; title: string; interactive?: boolean }) {
-  if (!src) return null;
-
-  const iframeStyle: React.CSSProperties = {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    width: 'calc(100% + 20px)',
-    height: 'calc(100% + 20px)',
-    border: 'none',
-    display: 'block',
-    pointerEvents: interactive ? 'auto' : 'none',
-  };
-
-  if (isPdf(src)) {
-    return (
-      <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }}>
-        <iframe
-          src={`${src}#toolbar=0&navpanes=0&scrollbar=0&statusbar=0&view=FitH`}
-          style={iframeStyle}
-          tabIndex={interactive ? 0 : -1}
-          title={title}
-        />
-      </div>
-    );
-  }
-
+function VerifyLink({ credential, className }: { credential: Credential; className?: string }) {
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt={title} style={{ width: '100%', height: '100%', objectFit: interactive ? 'contain' : 'cover', display: 'block' }} />
-  );
-}
-
-/** Side card — actual certificate preview, no modal on click */
-function SideCard({ item }: { item: CarouselItem }) {
-  return (
-    <div style={{
-      width: '100%', height: '100%',
-      borderRadius: 16, overflow: 'hidden', position: 'relative',
-      border: '1px solid var(--card-border)',
-      background: '#0a0a0a',
-    }}>
-      <NoScrollPreview src={item.image} title={item.title} />
-      {/* Block iframe so carousel click zones still work */}
-      <div style={{ position: 'absolute', inset: 0 }} />
-    </div>
-  );
-}
-
-/** Center card — renders the actual certificate */
-function CenterCard({ item }: { item: CarouselItem }) {
-  return (
-    <div style={{
-      width: '100%', height: '100%',
-      borderRadius: 16, overflow: 'hidden', position: 'relative',
-      border: '1px solid rgba(124,58,237,0.55)',
-      boxShadow: '0 0 48px rgba(124,58,237,0.18), 0 12px 40px rgba(0,0,0,0.35)',
-      background: '#0a0a0a',
-    }}>
-      <NoScrollPreview src={item.image} title={item.title} />
-
-      {/* Blocks iframe so carousel click zones still work */}
-      <div style={{ position: 'absolute', inset: 0 }} />
-
-      {item.isFeatured && (
-        <div style={{ position: 'absolute', top: 10, left: 10, zIndex: 3, fontSize: 9, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#fff', background: '#7c3aed', padding: '3px 9px', borderRadius: 999 }}>
-          Featured
-        </div>
-      )}
-      <div style={{ position: 'absolute', bottom: 10, right: 10, zIndex: 3, fontSize: 10, color: 'rgba(255,255,255,0.4)', display: 'flex', alignItems: 'center', gap: 4, pointerEvents: 'none' }}>
-        <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 1h5M1 1v5M15 1h-5M15 1v5M1 15h5M1 15v-5M15 15h-5M15 15v-5" /></svg>
-        Click to expand
-      </div>
-    </div>
-  );
-}
-
-function CertModal({ item, onClose }: { item: CarouselItem; onClose: () => void }) {
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', handler);
-    document.body.style.overflow = 'hidden';
-    return () => { window.removeEventListener('keydown', handler); document.body.style.overflow = ''; };
-  }, [onClose]);
-
-  return (
-    <motion.div
-      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-      transition={{ duration: 0.18 }}
-      onClick={onClose}
-      style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.88)', backdropFilter: 'blur(10px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}
+    <a
+      href={credential.verifyUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`Verify ${credential.title} on Coursera`}
+      className={cn('text-accent underline decoration-accent/30 underline-offset-4 transition-colors hover:decoration-accent', className)}
     >
-      <motion.div
-        initial={{ opacity: 0, scale: 0.93, y: 14 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 6 }}
-        transition={{ type: 'tween', duration: 0.22, ease: EASE }}
-        onClick={(e) => e.stopPropagation()}
-        style={{ position: 'relative', width: 'min(92vw, 1040px)', height: 'min(86vh, 740px)', borderRadius: 18, overflow: 'hidden', background: '#0a0a0a', border: '1px solid rgba(124,58,237,0.4)', boxShadow: '0 0 80px rgba(124,58,237,0.15), 0 32px 80px rgba(0,0,0,0.6)' }}
-      >
-        <button
-          onClick={onClose}
-          aria-label="Close"
-          style={{ position: 'absolute', top: 14, right: 14, zIndex: 10, width: 32, height: 32, borderRadius: '50%', border: 'none', background: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(6px)', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background 0.15s' }}
-          onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(124,58,237,0.7)')}
-          onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(0,0,0,0.55)')}
-        >
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M1 1l12 12M13 1L1 13" /></svg>
-        </button>
-        <NoScrollPreview src={item.image} title={item.title} interactive />
-      </motion.div>
-    </motion.div>
+      Verify ↗
+    </a>
+  );
+}
+
+/** Full-size view. A native modal dialog handles focus trapping and Escape. */
+function CertificateDialog({ credential, onClose }: { credential: Credential; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    ref.current?.showModal();
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = ''; };
+  }, []);
+
+  return (
+    <dialog
+      ref={ref}
+      data-lenis-prevent
+      aria-label={credential.title}
+      onClose={onClose}
+      onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}
+      className="m-auto w-[min(92vw,1040px,108vh)] max-w-none overflow-hidden rounded-xl border border-glass-border bg-surface-solid p-0 text-text-primary backdrop:bg-black/70 backdrop:backdrop-blur-sm"
+    >
+      <div className="flex items-center justify-between gap-4 px-5 py-3 text-[14px]">
+        <span className="min-w-0 truncate">{credential.title}</span>
+        <span className="flex flex-none items-center gap-5">
+          <VerifyLink credential={credential} />
+          <button
+            type="button"
+            onClick={() => ref.current?.close()}
+            className="cursor-pointer text-text-secondary transition-colors hover:text-text-primary"
+          >
+            Close
+          </button>
+        </span>
+      </div>
+      <div className="relative aspect-[22/17]">
+        <Image src={credential.image} alt={`${credential.title} certificate`} fill sizes="(min-width: 1130px) 1040px, 92vw" className="object-contain" />
+      </div>
+    </dialog>
   );
 }
 
 export default function AchievementsSection({ achievements }: { achievements: AchievementsData }) {
-  const items: CarouselItem[] = [
-    { id: 'featured', title: achievements.featured.title, description: achievements.featured.description, image: achievements.featured.image, isFeatured: true },
-    ...achievements.items.map((item) => ({ id: item.id, title: item.title ?? item.placeholder, image: item.image })),
-  ];
+  const { featured, items } = achievements;
+  const { playHoverClick } = useSciFiAudio();
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>('All');
+  const [opened, setOpened] = useState<Credential | null>(null);
 
-  const [activeIdx, setActiveIdx] = useState(0);
-  const [isAutoPlay, setIsAutoPlay] = useState(true);
-  const [modalItem, setModalItem] = useState<CarouselItem | null>(null);
-  const resetKeyRef = useRef(0);
-  const total = items.length;
-
-  const manualPrev = () => { setActiveIdx((i) => (i - 1 + total) % total); resetKeyRef.current += 1; };
-  const manualNext = () => { setActiveIdx((i) => (i + 1) % total); resetKeyRef.current += 1; };
-
-  useEffect(() => {
-    if (!isAutoPlay || modalItem) return;
-    const key = resetKeyRef.current;
-    const t = setInterval(() => {
-      if (resetKeyRef.current !== key) return;
-      setActiveIdx((i) => (i + 1) % total);
-    }, 2000);
-    return () => clearInterval(t);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAutoPlay, total, modalItem]);
-
-  const CARD_W = 300;
-  const CARD_H = 210;
-  const STEP = 220;
+  const visible = filter === 'All' ? items : items.filter((item) => item.category === filter);
 
   return (
-    <section id="section-achievements" style={{ maxWidth: 1160, margin: '0 auto', padding: '20px 32px 80px' }}>
-      <div style={{ textAlign: 'center', marginBottom: 12 }}>
-        <h2 style={{ fontFamily: 'var(--font-space-grotesk)', fontWeight: 800, fontSize: 'clamp(32px, 5vw, 46px)', margin: 0 }}>
-          <span style={{ color: 'var(--text-primary)' }}>Certificates &amp; </span>
-          <span className="shine-text">Awards</span>
-        </h2>
-      </div>
-      <div style={{ textAlign: 'center', fontSize: 15, color: 'var(--text-secondary)', marginBottom: 52 }}>
-        {total} certificates earned
-      </div>
+    <section id="section-achievements" className="mx-auto max-w-[1160px] px-5 py-24 sm:px-8 lg:py-32">
+      <SectionHeading
+        index="04"
+        label="Credentials"
+        title="Certificates"
+        subtitle={`One professional certificate and the ${items.length} courses behind it, all verifiable on Coursera.`}
+      />
 
-      <div style={{ position: 'relative' }}>
-        <div style={{ position: 'relative', height: CARD_H + 60, overflow: 'hidden' }}>
-          {/* Edge fade */}
-          <div style={{ position: 'absolute', inset: 0, zIndex: 20, pointerEvents: 'none', background: 'linear-gradient(to right, var(--page-bg) 0%, transparent 18%, transparent 82%, var(--page-bg) 100%)' }} />
-
-          {/* Click zones */}
-          <div onClick={manualPrev} role="button" aria-label="Previous" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && manualPrev()} style={{ position: 'absolute', left: 0, top: 0, width: 'calc(50% - 155px)', height: '100%', zIndex: 15, cursor: 'w-resize' }} />
-          <div onClick={manualNext} role="button" aria-label="Next" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && manualNext()} style={{ position: 'absolute', right: 0, top: 0, width: 'calc(50% - 155px)', height: '100%', zIndex: 15, cursor: 'e-resize' }} />
-
-          {items.map((item, index) => {
-            const offset = getOffset(index, activeIdx, total);
-            if (Math.abs(offset) > 3) return null;
-            const absOffset = Math.abs(offset);
-            const isCenter = offset === 0;
-            const isVisible = Math.abs(offset) <= 2;
-
-            return (
-              <motion.div
-                key={item.id}
-                animate={{
-                  scale: isVisible ? 1 - absOffset * 0.18 : 0.64,
-                  opacity: isVisible ? 1 - absOffset * 0.4 : 0,
-                  x: offset * STEP,
-                  zIndex: isVisible ? 10 - absOffset : 0,
-                }}
-                transition={CARD_TRANSITION}
-                onClick={isCenter ? () => setModalItem(item) : undefined}
-                style={{
-                  position: 'absolute',
-                  left: '50%',
-                  top: 20,
-                  width: CARD_W,
-                  height: CARD_H,
-                  marginLeft: -CARD_W / 2,
-                  cursor: isCenter ? 'pointer' : 'default',
-                  willChange: 'transform, opacity',
-                  pointerEvents: isVisible ? 'auto' : 'none',
-                }}
-              >
-                {isCenter ? <CenterCard item={item} /> : <SideCard item={item} />}
-              </motion.div>
-            );
-          })}
-        </div>
-
-        {/* Controls */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14, marginTop: 20 }}>
-          <button onClick={manualPrev} aria-label="Previous certificate" style={{ width: 38, height: 38, borderRadius: '50%', border: '1px solid var(--card-border)', background: 'var(--card-bg)', color: 'var(--text-primary)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'border-color 0.2s' }} onMouseEnter={(e) => (e.currentTarget.style.borderColor = '#7c3aed')} onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'var(--card-border)')}>
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8L10 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </button>
-
-          <div style={{ display: 'flex', gap: 5, alignItems: 'center', maxWidth: 240, overflow: 'hidden' }}>
-            {items.map((_, i) => (
-              <motion.button
-                key={i}
-                onClick={() => setActiveIdx(i)}
-                aria-label={`Go to certificate ${i + 1}`}
-                animate={{ width: i === activeIdx ? 22 : 6, background: i === activeIdx ? '#7c3aed' : 'var(--card-border)' }}
-                transition={{ type: 'tween', duration: 0.3, ease: 'easeOut' }}
-                style={{ height: 6, borderRadius: 3, border: 'none', padding: 0, cursor: 'pointer', flexShrink: 0 }}
-              />
-            ))}
-          </div>
-
-          <button onClick={manualNext} aria-label="Next certificate" style={{ width: 38, height: 38, borderRadius: '50%', border: '1px solid var(--card-border)', background: 'var(--card-bg)', color: 'var(--text-primary)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'border-color 0.2s' }} onMouseEnter={(e) => (e.currentTarget.style.borderColor = '#7c3aed')} onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'var(--card-border)')}>
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M6 3L11 8L6 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </button>
-
+      {/* Professional certificate */}
+      <Reveal>
+        <SpotlightCard tilt={5} className="grid rounded-xl border border-glass-border bg-[#161D2B]/90 lg:grid-cols-12">
           <button
-            onClick={() => setIsAutoPlay((v) => !v)}
-            aria-label={isAutoPlay ? 'Pause' : 'Play'}
-            title={isAutoPlay ? 'Pause' : 'Play'}
-            style={{ width: 28, height: 28, borderRadius: '50%', border: 'none', background: 'transparent', color: 'var(--text-muted)', opacity: isAutoPlay ? 0.5 : 0.3, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'opacity 0.2s', padding: 0 }}
-            onMouseEnter={(e) => (e.currentTarget.style.opacity = '0.9')}
-            onMouseLeave={(e) => (e.currentTarget.style.opacity = isAutoPlay ? '0.5' : '0.3')}
+            type="button"
+            onClick={() => setOpened(featured)}
+            aria-label={`View ${featured.title} certificate`}
+            className="relative aspect-[22/17] cursor-zoom-in border-b border-glass-border lg:col-span-7 lg:border-b-0 lg:border-r"
           >
-            {isAutoPlay
-              ? <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><rect x="1" y="1" width="3.5" height="10" rx="1" /><rect x="7.5" y="1" width="3.5" height="10" rx="1" /></svg>
-              : <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M2 1.5l9 4.5-9 4.5V1.5z" /></svg>
-            }
+            <Image src={featured.image} alt="" fill sizes="(min-width: 1160px) 640px, 100vw" className="object-cover" />
           </button>
-        </div>
+          <div className="flex flex-col justify-center p-6 sm:p-10 lg:col-span-5">
+            <p className="m-0 font-mono text-[11px] uppercase tracking-[0.12em] text-text-muted">Professional Certificate</p>
+            <h3 className="mb-0 mt-5 font-display text-[clamp(24px,2.8vw,32px)] font-semibold leading-tight tracking-[-0.015em] text-text-primary">
+              {featured.title}
+            </h3>
+            <p className="mb-0 mt-4 text-[15px] leading-[1.7] text-text-secondary">{featured.description}</p>
+            <p className="mb-0 mt-8 flex items-center justify-between border-t border-glass-border pt-4 font-mono text-[12px] text-text-secondary">
+              <span>{featured.issued}</span>
+              <VerifyLink credential={featured} />
+            </p>
+          </div>
+        </SpotlightCard>
+      </Reveal>
 
-        <div style={{ textAlign: 'center', marginTop: 10, fontSize: 12, color: 'var(--text-muted)' }}>
-          {activeIdx + 1} / {total}
-        </div>
+      {/* Courses */}
+      <div className="mb-6 mt-16 flex flex-wrap items-center gap-2" role="group" aria-label="Filter courses">
+        {FILTERS.map((name) => (
+          <button
+            key={name}
+            type="button"
+            aria-pressed={filter === name}
+            onClick={() => { playHoverClick(); setFilter(name); }}
+            className={cn(
+              'cursor-pointer rounded-md border px-3 py-1.5 font-mono text-[11.5px] transition-colors duration-200',
+              filter === name
+                ? 'border-accent/50 text-text-primary'
+                : 'border-glass-border text-text-secondary hover:border-text-secondary/40 hover:text-text-primary',
+            )}
+          >
+            {name}
+          </button>
+        ))}
+        <span className="ml-auto font-mono text-[11.5px] text-text-muted" aria-live="polite">
+          {visible.length} of {items.length}
+        </span>
       </div>
 
-      <AnimatePresence>
-        {modalItem && <CertModal item={modalItem} onClose={() => setModalItem(null)} />}
-      </AnimatePresence>
+      <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
+        {visible.map((item, i) => (
+          <Reveal
+            as="li"
+            key={item.id}
+            delay={(i % 3) * 0.07}
+            className="flex gap-4 rounded-lg border border-glass-border bg-[#161D2B]/90 p-4 transition-colors duration-300 hover:border-text-secondary/30"
+          >
+            <button
+              type="button"
+              onClick={() => setOpened(item)}
+              aria-label={`View ${item.title} certificate`}
+              className="relative h-[68px] w-[88px] flex-none cursor-zoom-in overflow-hidden rounded opacity-85 transition-opacity hover:opacity-100"
+            >
+              <Image src={item.image} alt="" fill sizes="88px" className="object-cover" />
+            </button>
+            <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
+              <h3 className="m-0 text-[14px] font-medium leading-snug text-text-primary">{item.title}</h3>
+              <p className="m-0 flex justify-between gap-3 font-mono text-[11px] text-text-muted">
+                <span>{item.issued}</span>
+                <VerifyLink credential={item} />
+              </p>
+            </div>
+          </Reveal>
+        ))}
+      </ul>
+
+      {opened && <CertificateDialog credential={opened} onClose={() => setOpened(null)} />}
     </section>
   );
 }

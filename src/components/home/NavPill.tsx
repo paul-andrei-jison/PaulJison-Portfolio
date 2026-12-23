@@ -9,7 +9,9 @@ import {
   type SpringOptions,
   AnimatePresence,
 } from 'framer-motion';
+import { useSciFiAudio } from '@/hooks/useSciFiAudio';
 import { cn } from '@/lib/cn';
+import { scrollToSection } from '@/lib/smoothScroll';
 
 const NAV_ITEMS = [
   {
@@ -33,16 +35,6 @@ const NAV_ITEMS = [
     ),
   },
   {
-    label: 'Awards',
-    id: 'section-achievements',
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="8" r="6" />
-        <path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12" />
-      </svg>
-    ),
-  },
-  {
     label: 'Projects',
     id: 'section-projects',
     icon: (
@@ -60,6 +52,16 @@ const NAV_ITEMS = [
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+      </svg>
+    ),
+  },
+  {
+    label: 'Awards',
+    id: 'section-achievements',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="8" r="6" />
+        <path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12" />
       </svg>
     ),
   },
@@ -138,8 +140,8 @@ function DockIcon({
             'transition-colors duration-150 cursor-pointer border-none bg-transparent',
             '[&_svg]:size-[52%]',
             isActive
-              ? 'text-foreground bg-foreground/[0.08]'
-              : 'text-foreground/50 hover:bg-foreground/[0.06] hover:text-foreground',
+              ? 'bg-white/[0.08] text-white'
+              : 'text-white/50 hover:bg-white/[0.06] hover:text-white',
           )}
         >
           {item.icon}
@@ -150,11 +152,41 @@ function DockIcon({
       <div
         className="absolute -bottom-2.5 h-1 w-1 rounded-full transition-all duration-300"
         style={{
-          background: isActive ? 'var(--purple, #8b5cf6)' : 'transparent',
+          background: isActive ? 'var(--accent)' : 'transparent',
           transform: isActive ? 'scale(1)' : 'scale(0)',
         }}
       />
     </motion.div>
+  );
+}
+
+function SoundToggle() {
+  const { isEnabled, toggleAudio, playHoverClick } = useSciFiAudio();
+
+  const handleClick = () => {
+    toggleAudio();
+    playHoverClick(); // Silent when the toggle just muted audio.
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleClick}
+      aria-label="Sound effects"
+      aria-pressed={isEnabled}
+      style={{ height: ICON_SIZE, borderRadius: BORDER_RADIUS }}
+      className={cn(
+        'flex shrink-0 cursor-pointer flex-col items-center justify-center gap-1 px-2.5',
+        'transition-colors duration-150 hover:bg-white/[0.06] hover:text-white',
+        isEnabled ? 'text-white' : 'text-white/50',
+      )}
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-4" aria-hidden>
+        <path d="M11 5L6 9H3v6h3l5 4V5z" />
+        {isEnabled ? <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /> : <path d="M16 9.5l5 5M21 9.5l-5 5" />}
+      </svg>
+      <span className="font-mono text-[9px] leading-none tracking-[0.12em]">SFX</span>
+    </button>
   );
 }
 
@@ -178,7 +210,8 @@ export default function NavPill() {
       if (!el) return;
       const obs = new IntersectionObserver(
         ([entry]) => { if (entry.isIntersecting) setActive(i); },
-        { threshold: 0.4 },
+        // Active = the section crossing the middle of the viewport, however tall it is.
+        { rootMargin: '-50% 0px -50% 0px' },
       );
       obs.observe(el);
       observers.push(obs);
@@ -215,7 +248,7 @@ export default function NavPill() {
 
   const scrollTo = (id: string, index: number) => {
     setActive(index);
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    scrollToSection(id);
   };
 
   return (
@@ -224,7 +257,7 @@ export default function NavPill() {
         ref={dockRef}
         className={cn(
           'relative flex items-end overflow-visible px-2 py-2',
-          'border border-foreground/[0.08] bg-background/80 backdrop-blur-xl',
+          'border border-glass-border bg-glass-bg backdrop-blur-md',
           'shadow-none transition-shadow duration-200',
           'hover:shadow-[0_0_0_1px_rgba(0,0,0,0.02),0_2px_8px_rgba(0,0,0,0.04),0_8px_24px_rgba(0,0,0,0.08)]',
         )}
@@ -245,6 +278,9 @@ export default function NavPill() {
           />
         ))}
 
+        <div className="mx-1 h-5 w-px shrink-0 self-center bg-white/[0.08]" aria-hidden />
+        <SoundToggle />
+
         <AnimatePresence>
           {hoveredIndex !== null && (
             <motion.div
@@ -260,10 +296,10 @@ export default function NavPill() {
               exit={{ opacity: 0, y: 6, scale: 0.94 }}
               transition={{ duration: 0.13, ease: 'easeOut' }}
             >
-              <span className="rounded-md border border-foreground/10 bg-background px-2 py-1 text-sm font-medium text-foreground shadow-sm whitespace-nowrap">
+              <span className="rounded-md border border-glass-border bg-surface-solid px-2 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-white/80 whitespace-nowrap">
                 {NAV_ITEMS[hoveredIndex].label}
               </span>
-              <svg width="8" height="4" viewBox="0 0 8 4" className="-mt-px text-background" aria-hidden>
+              <svg width="8" height="4" viewBox="0 0 8 4" className="-mt-px text-surface-solid" aria-hidden>
                 <path d="M0 0L4 4L8 0" fill="currentColor" />
               </svg>
             </motion.div>

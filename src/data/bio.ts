@@ -6,6 +6,8 @@ Education: Currently attending senior high school. Expected graduation: May 2028
 Skills and stack: Next.js, React, TypeScript, Node.js, JavaScript, HTML, CSS, Tailwind CSS. Also experienced with C++, OpenCV, and computer vision projects.
 
 Projects:
+- DocuMind: A live local RAG app for document Q&A. Answers questions about uploaded PDFs and text files. Built with Python, Ollama, FastAPI.
+- PixelForge: A live AI app that turns screenshots into code. Built with Next.js, TypeScript, Claude AI, AWS Amplify.
 - Prep Pilot: A web application built to help students prepare for exams and academic challenges.
 - Arduino Ecommerce Website: An ecommerce platform for buying and selling Arduino components and electronics.
 

@@ -1,158 +1,65 @@
-'use client';
-import { useState, useEffect } from 'react';
 import type { AboutData, SiteConfig } from '@/types';
 import ImageWithFallback from '@/components/ui/ImageWithFallback';
+import Reveal from '@/components/ui/Reveal';
+import SectionHeading from '@/components/ui/SectionHeading';
 
 interface Props { about: AboutData; config: SiteConfig; }
 
 export default function AboutSection({ about, config }: Props) {
-  const [mindsetIdx, setMindsetIdx] = useState(0);
-  const [portraitIdx, setPortraitIdx] = useState(0);
-
-  const advanceMindset = () => setMindsetIdx((i) => (i + 1) % about.mindset.images.length);
-  const advancePortrait = () => setPortraitIdx((i) => (i + 1) % about.portraits.length);
-
-  useEffect(() => {
-    if (about.mindset.images.length < 2) return;
-    const t = setInterval(() => setMindsetIdx((i) => (i + 1) % about.mindset.images.length), 4000);
-    return () => clearInterval(t);
-  }, [about.mindset.images.length]);
-
-  useEffect(() => {
-    if (about.portraits.length < 2) return;
-    const t = setInterval(() => setPortraitIdx((i) => (i + 1) % about.portraits.length), 4000);
-    return () => clearInterval(t);
-  }, [about.portraits.length]);
+  const metadata = [{ label: 'Location', value: config.location }, ...about.metadata];
 
   return (
-    <section
-      id="section-about"
-      style={{ maxWidth: 1160, margin: '0 auto', padding: '60px 20px 110px', display: 'flex', flexDirection: 'column', gap: 20 }}
-    >
-      {/* Row 1 */}
-      <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap' }}>
-        {/* Name card */}
-        <div
-          className="card-hover"
-          style={{ flex: '1 1 260px', minWidth: 240, background: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: 20, padding: 28, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 8 }}
-        >
-          <div style={{ fontFamily: 'var(--font-space-grotesk)', fontWeight: 800, fontSize: 'clamp(24px, 3vw, 30px)', lineHeight: 1.15, color: 'var(--text-primary)' }}>
-            PAUL<br />JISON
-          </div>
-          <div style={{ width: 34, height: 3, background: 'linear-gradient(120deg, #8b5cf6, #ec4899)', borderRadius: 2, margin: '6px 0' }} />
-          <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
-            Fullstack Developer
-          </div>
-        </div>
+    <section id="section-about" className="mx-auto max-w-[1160px] px-5 py-24 sm:px-8 lg:py-32">
+      <SectionHeading index="01" label="Identity" title="Full-stack developer, moving into machine learning." />
 
-        {/* Facts card */}
-        <div
-          style={{ flex: '2 1 420px', minWidth: 300, background: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: 20, padding: '22px 8px 8px', display: 'flex', flexDirection: 'column' }}
-        >
-          <div style={{ textAlign: 'center', fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--purple)', marginBottom: 14 }}>
-            Hover to read more
-          </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', flex: 1 }}>
-            {about.facts.map((fact) => (
-              <div key={fact.title} className="group" style={{ flex: '1 1 160px', padding: '10px 18px 18px', borderLeft: '1px solid var(--card-border)', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-primary)' }}>{fact.title}</div>
-                <div style={{ maxHeight: 20, overflow: 'hidden', transition: 'max-height 0.4s ease', fontSize: 13, lineHeight: 1.6, color: 'var(--text-secondary)' }}
-                  className="group-hover:!max-h-56">
-                  {fact.text}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Row 2 */}
-      <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', alignItems: 'stretch' }}>
-
-        {/* Mindset card */}
-        <div
-          className="card-hover"
-          style={{ flex: '1 1 280px', minWidth: 260, background: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: 20, padding: 26, display: 'flex', flexDirection: 'column', gap: 16 }}
-        >
-          <div style={{ fontFamily: 'var(--font-space-grotesk)', fontWeight: 700, fontSize: 22, color: 'var(--text-primary)' }}>Mindset</div>
-          <p style={{ fontSize: 14, lineHeight: 1.7, color: 'var(--text-secondary)', margin: 0 }}>
-            <strong style={{ color: 'var(--text-primary)' }}>Growth on and off the keyboard.</strong>{' '}
-            My <strong style={{ color: 'var(--text-primary)' }}>hobbies</strong> keep me{' '}
-            <strong style={{ color: 'var(--text-primary)' }}>sharp, balanced,</strong> and ready for the next hard problem.
-          </p>
-          {/* Image slider */}
-          <div
-            onClick={advanceMindset}
-            style={{ position: 'relative', borderRadius: 14, overflow: 'hidden', aspectRatio: '4/3', cursor: 'pointer' }}
-          >
-            {about.mindset.images.map((img, i) => (
-              <div
-                key={img.label}
-                style={{ position: 'absolute', inset: 0, zIndex: i === mindsetIdx ? 3 : 1, opacity: i === mindsetIdx ? 1 : 0, transition: 'opacity 0.5s ease' }}
-              >
-                <ImageWithFallback src={img.src} alt={img.label} fill placeholder={img.placeholder} className="object-cover" />
-              </div>
-            ))}
-            <div style={{ position: 'absolute', left: 10, bottom: 10, background: 'rgba(10,9,18,0.75)', backdropFilter: 'blur(6px)', color: '#fff', fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', padding: '6px 12px', borderRadius: 999, pointerEvents: 'none', zIndex: 4 }}>
-              {about.mindset.images[mindsetIdx]?.label}
-            </div>
-          </div>
-          <p style={{ fontSize: 14, lineHeight: 1.7, color: 'var(--text-secondary)', margin: 0 }}>
-            <strong style={{ color: 'var(--text-primary)' }}>Mastering body and mind</strong> is my path to <strong style={{ color: 'var(--text-primary)' }}>excellence.</strong>
-          </p>
-        </div>
-
-        {/* Portrait + Location column */}
-        <div style={{ flex: '1 1 240px', minWidth: 220, display: 'flex', flexDirection: 'column', gap: 20 }}>
-          {/* Portrait slider */}
-          <div
-            onClick={advancePortrait}
-            style={{ position: 'relative', flex: 1, borderRadius: 20, overflow: 'hidden', border: '1px solid var(--card-border)', minHeight: 200, cursor: 'pointer' }}
-          >
-            {about.portraits.map((p, i) => (
-              <div key={i} style={{ position: 'absolute', inset: 0, zIndex: i === portraitIdx ? 3 : 1, opacity: i === portraitIdx ? 1 : 0, transition: 'opacity 0.5s ease' }}>
-                <ImageWithFallback src={p.src} alt={`${config.name} portrait ${i + 1}`} fill placeholder={p.placeholder} className="object-cover" />
-              </div>
-            ))}
-          </div>
-          {/* Location card */}
-          <div
-            className="card-hover"
-            style={{ background: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: 20, padding: 20, display: 'flex', flexDirection: 'column', gap: 4 }}
-          >
-            <div style={{ fontFamily: 'var(--font-space-grotesk)', fontWeight: 800, fontSize: 19, color: 'var(--text-primary)' }}>{config.location}</div>
-            <div style={{ fontSize: 12.5, color: 'var(--text-muted)', lineHeight: 1.6 }}>{config.coordinates}</div>
-          </div>
-        </div>
-
-        {/* Craft + Note column */}
-        <div style={{ flex: '1 1 280px', minWidth: 260, display: 'flex', flexDirection: 'column', gap: 20 }}>
-          {/* Craft card */}
-          <div
-            className="card-hover"
-            style={{ flex: 1, background: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: 20, padding: 26, display: 'flex', flexDirection: 'column', gap: 16 }}
-          >
-            <div style={{ fontFamily: 'var(--font-space-grotesk)', fontWeight: 700, fontSize: 22, color: 'var(--text-primary)' }}>Craft</div>
-            <p style={{ fontSize: 14, lineHeight: 1.7, color: 'var(--text-secondary)', margin: 0 }}>
-              Building scalable{' '}
-              <strong style={{ color: 'var(--text-primary)' }}>apps, websites, and automations.</strong>{' '}
-              I care about the tradeoffs behind the tech, so I can help pick the right solution for what a business actually needs.
-            </p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 'auto' }}>
-              {about.techChips.map((chip) => (
-                <div key={chip.name} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: 'var(--text-secondary)', background: 'var(--input-bg)', border: '1px solid var(--card-border)', padding: '6px 11px', borderRadius: 999 }}>
-                  <span>{chip.emoji}</span>{chip.name}
+      <div className="grid gap-16 lg:grid-cols-12 lg:gap-12">
+        <div className="self-start lg:sticky lg:top-28 lg:col-span-5">
+          <Reveal className="relative aspect-[4/5] w-full max-w-[300px] overflow-hidden rounded-lg border border-glass-border">
+            <ImageWithFallback
+              src={config.profilePhoto}
+              alt={`Portrait of ${config.name}`}
+              fill
+              sizes="300px"
+              placeholder={config.name}
+              className="object-cover"
+            />
+          </Reveal>
+          <Reveal delay={0.12}>
+            <dl className="m-0 mt-8 max-w-[400px] font-mono text-[12px]">
+              {metadata.map((row) => (
+                <div key={row.label} className="grid grid-cols-[96px_1fr] gap-4 border-t border-glass-border py-2.5">
+                  <dt className="text-text-muted">{row.label}</dt>
+                  <dd className="m-0 text-text-primary">{row.value}</dd>
                 </div>
               ))}
+            </dl>
+          </Reveal>
+        </div>
+
+        <div className="flex flex-col gap-20 lg:col-span-7 lg:gap-28">
+          {about.narrative.map((block) => (
+            <Reveal key={block.label}>
+              <h3 className="m-0 font-mono text-[11px] font-normal uppercase tracking-[0.16em] text-text-muted">{block.label}</h3>
+              <p className="mb-0 mt-5 font-display text-[clamp(22px,2.6vw,30px)] font-medium leading-[1.3] tracking-[-0.01em] text-text-primary">
+                {block.lead}
+              </p>
+              <p className="mb-0 mt-5 text-[16px] leading-[1.75] text-text-secondary">{block.text}</p>
+            </Reveal>
+          ))}
+
+          <div>
+            <div className="flex flex-col gap-4">
+              {about.facts.map((fact, i) => (
+                <Reveal key={fact.title} delay={i * 0.08} className="rounded-lg border border-glass-border bg-[#161D2B]/90 p-6">
+                  <h3 className="m-0 font-display text-[17px] font-medium text-text-primary">{fact.title}</h3>
+                  <p className="mb-0 mt-2 text-[14.5px] leading-relaxed text-text-secondary">{fact.text}</p>
+                </Reveal>
+              ))}
             </div>
-          </div>
-          {/* Note card */}
-          <div style={{ background: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: 20, padding: 20, display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <div style={{ fontSize: 13.5, lineHeight: 1.6, color: 'var(--text-secondary)' }}>{about.craft.note}</div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, fontWeight: 700, color: '#4ade80' }}>
-              <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#4ade80', boxShadow: '0 0 0 3px rgba(74,222,128,0.2)', animation: 'pulse-green 2s infinite', flexShrink: 0 }} />
+            <p className="mb-0 mt-8 flex items-center gap-2.5 font-mono text-[12px] text-text-secondary">
+              <span className="size-1.5 rounded-full bg-accent" aria-hidden />
               Open to collaboration &amp; freelance
-            </div>
+            </p>
           </div>
         </div>
       </div>

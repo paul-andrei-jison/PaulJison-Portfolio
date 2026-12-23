@@ -1,22 +1,34 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #0a0912;
-  --card-bg: #1a1625;
-  --card-border: rgba(255, 255, 255, 0.08);
+  --page-bg: #0F141E;
+  --bg: #0F141E;
+  --card-bg: rgba(22, 29, 43, 0.62);
+  --card-border: rgba(148, 163, 184, 0.14);
   --purple: #8b5cf6;
   --pink: #ec4899;
   --blue: #3b82f6;
   --orange: #f59e0b;
   --green: #4ade80;
-  --text-primary: #f0ebff;
-  --text-secondary: #9c94ac;
-  --text-muted: #6b6478;
+  --text-primary: #E8EDF5;
+  --text-secondary: #94A3B8;
+  --text-muted: #7C8BA1;
+  --accent: #60A5FA;
+  --accent-soft: #818CF8;
+  /* Opaque version of the card surface, for elements that float over content. */
+  --surface-solid: #161D2B;
   --input-bg: rgba(255, 255, 255, 0.04);
   --input-border: rgba(255, 255, 255, 0.1);
   --nav-bg: rgba(20, 16, 32, 0.85);
   --nav-border: rgba(255, 255, 255, 0.1);
   --nav-pill-active: rgba(255, 255, 255, 0.1);
+
+  /* Sci-fi ML tokens */
+  --cyan: #38BDF8;
+  --violet: #8B5CF6;
+  --emerald: #10B981;
+  --glass-bg: rgba(22, 29, 43, 0.62);
+  --glass-border: rgba(148, 163, 184, 0.14);
 }
 
 @theme inline {
@@ -31,13 +43,18 @@
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-surface-solid: var(--surface-solid);
+  --color-page-bg: var(--page-bg);
+  --color-cyan: var(--cyan);
+  --color-violet: var(--violet);
+  --color-emerald: var(--emerald);
+  --color-glass-bg: var(--glass-bg);
+  --color-glass-border: var(--glass-border);
   --font-sans: var(--font-manrope);
   --font-display: var(--font-space-grotesk);
-}
-
-@keyframes shine {
-  0%   { background-position: 0% 50%; }
-  100% { background-position: 200% 50%; }
+  --font-mono: var(--font-jetbrains-mono);
 }
 
 @keyframes fadeUp {
@@ -45,27 +62,73 @@
   to   { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes pulse-green {
-  0%, 100% { box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.2); }
-  50%       { box-shadow: 0 0 0 5px rgba(74, 222, 128, 0.35); }
-}
-
 body {
-  background-color: #0a0912;
-  background-image: radial-gradient(rgba(139, 92, 246, 0.12) 1px, transparent 1px);
-  background-size: 26px 26px;
-  color: #f0ebff;
+  background-color: var(--page-bg);
+  color: var(--text-primary);
   font-family: var(--font-manrope, system-ui, sans-serif);
   -webkit-font-smoothing: antialiased;
 }
 
-.shine-text {
-  background: linear-gradient(120deg, #8b5cf6, #ec4899, #8b5cf6);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  animation: shine 3s linear infinite;
+/* Shows an element's background only in its padding area: a gradient border. */
+.ring-mask {
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* Gradient sheen that travels around the element's border, with a soft glow behind it. */
+@property --sheen-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes sheen {
+  to { --sheen-angle: 360deg; }
+}
+.sheen-border {
+  position: relative;
+  isolation: isolate;
+}
+.sheen-border::before,
+.sheen-border::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(from var(--sheen-angle), transparent 0 10%, #38BDF8 25%, #818CF8 40%, transparent 55% 65%, #818CF8 80%, transparent 95%);
+  animation: sheen 7s linear infinite;
+}
+.sheen-border::before {
+  padding: 1.5px;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.sheen-border::after {
+  z-index: -1;
+  filter: blur(22px);
+  opacity: 0.3;
+}
+
+@keyframes scroll-cue {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(6px); }
+}
+@keyframes cue-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+  50%      { box-shadow: 0 0 22px 2px rgba(56, 189, 248, 0.35); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheen-border::before,
+  .sheen-border::after { animation: none; }
+}
+
+/* For a dedicated overlay element: position it over the content it should cover. */
+.scanlines {
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.025) 0 1px,
+    transparent 1px 3px
+  );
 }
 
 .card-hover {
@@ -73,7 +136,7 @@ body {
               transform 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 .card-hover:hover {
-  border-color: #8b5cf6;
+  border-color: rgba(148, 163, 184, 0.32);
   transform: translateY(-3px);
 }
 .card-hover-lg:hover {

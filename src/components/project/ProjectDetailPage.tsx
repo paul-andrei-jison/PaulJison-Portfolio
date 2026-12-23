@@ -12,7 +12,7 @@ export default function ProjectDetailPage({ project }: { project: Project }) {
   const next = () => setActiveImg((i) => (i + 1) % total);
 
   return (
-    <main style={{ minHeight: '100vh', background: 'var(--page-bg)', color: 'var(--text-primary)' }}>
+    <main style={{ minHeight: '100vh', color: 'var(--text-primary)' }}>
       <div style={{ maxWidth: 860, margin: '0 auto', padding: '40px 24px 100px' }}>
 
         {/* Back */}

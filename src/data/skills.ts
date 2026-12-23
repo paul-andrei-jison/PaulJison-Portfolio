@@ -1,18 +1,10 @@
-import type { SkillsData } from '@/types';
+import type { SkillGroup } from '@/types';
 
-const skills: SkillsData = {
-  flat: [
-    { name: 'React', emoji: '⚛️' },
-    { name: 'TypeScript', emoji: '🔷' },
-    { name: 'Node.js', emoji: '🟢' },
-    { name: 'Python', emoji: '🐍' },
-    { name: 'Next.js', emoji: '▲' },
-    { name: 'PostgreSQL', emoji: '🐘' },
-    { name: 'Docker', emoji: '🐳' },
-    { name: 'AWS', emoji: '☁️' },
-    { name: 'Git', emoji: '🔧' },
-  ],
-  rowSizes: [4, 3, 2],
-};
+const skills: SkillGroup[] = [
+  { label: 'Languages', skills: ['TypeScript', 'JavaScript', 'Python', 'C++', 'HTML & CSS'] },
+  { label: 'Frameworks', skills: ['Next.js', 'React', 'Node.js', 'Tailwind CSS', 'FastAPI'] },
+  { label: 'ML/AI & Data', skills: ['NumPy', 'Matplotlib', 'OpenCV', 'Ollama & RAG', 'PostgreSQL'] },
+  { label: 'Infra & Cloud', skills: ['Docker', 'AWS', 'AWS Amplify', 'Git'] },
+];
 
 export default skills;

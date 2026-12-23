@@ -1,84 +1,85 @@
 'use client';
-import { useState } from 'react';
 import Link from 'next/link';
 import type { Project, SiteConfig } from '@/types';
 import ImageWithFallback from '@/components/ui/ImageWithFallback';
+import Reveal from '@/components/ui/Reveal';
+import SectionHeading from '@/components/ui/SectionHeading';
+import SpotlightCard from '@/components/ui/SpotlightCard';
+import { useSciFiAudio } from '@/hooks/useSciFiAudio';
 
 interface Props { projects: Project[]; config: SiteConfig; }
 
+const LINK_CLASS =
+  'text-text-primary underline decoration-white/20 underline-offset-[6px] transition-colors hover:decoration-white';
+
 function ProjectCard({ project }: { project: Project }) {
-  const [frameIdx, setFrameIdx] = useState(0);
-  const advance = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    e.preventDefault();
-    setFrameIdx((i) => (i + 1) % project.images.length);
-  };
+  const { playHoverClick } = useSciFiAudio();
+  const href = `/projects/${project.id}`;
 
   return (
-    <Link
-      href={`/projects/${project.id}`}
-      style={{ display: 'block', textDecoration: 'none', transition: 'transform 0.3s cubic-bezier(0.25,0.46,0.45,0.94)', cursor: 'pointer' }}
-      className="group/card hover:-translate-y-1.5"
-    >
-      {/* Above card: num + kicker */}
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 5 }}>
-        <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>{project.num}</div>
-        <div style={{ flexShrink: 0, width: 18, height: 1, background: 'var(--text-muted)', opacity: 0.4 }} />
-        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>{project.kicker}</div>
-      </div>
-      <div style={{ fontFamily: 'var(--font-space-grotesk)', fontWeight: 700, fontSize: 19, color: 'var(--text-primary)', marginBottom: 10 }}>{project.title}</div>
-
-      {/* Card */}
-      <div style={{ borderRadius: 16, background: 'var(--card-bg)', padding: 16, border: '1px solid var(--card-border)' }}>
-        <p style={{ fontSize: 13, lineHeight: 1.55, color: 'var(--text-secondary)', margin: '0 0 12px', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{project.description}</p>
-        {/* Image slider */}
-        <div
-          onClick={advance}
-          style={{ position: 'relative', width: '100%', aspectRatio: '16/8', borderRadius: 10, overflow: 'hidden', boxShadow: '0 10px 24px -10px rgba(0,0,0,0.4)', background: '#111', cursor: 'pointer' }}
+    <article>
+      <SpotlightCard tilt={4} onMouseEnter={playHoverClick} className="group rounded-xl border border-glass-border bg-[#161D2B]/90">
+        <Link
+          href={href}
+          aria-label={`${project.kicker} case study`}
+          className="relative block aspect-[16/9] overflow-hidden border-b border-glass-border"
         >
-          {project.images.map((img, i) => (
-            <div key={i} style={{ position: 'absolute', inset: 0, zIndex: i === frameIdx ? 3 : 1, opacity: i === frameIdx ? 1 : 0, transition: 'opacity 0.5s ease' }}>
-              <ImageWithFallback
-                src={img.src}
-                alt={`${project.title} screenshot ${i + 1}`}
-                fill
-                placeholder={img.placeholder}
-                className="object-cover"
-                loading={i === 0 ? 'eager' : 'lazy'}
-              />
-            </div>
-          ))}
-        </div>
+          <ImageWithFallback
+            src={project.cover ?? project.images[0]?.src}
+            alt=""
+            fill
+            sizes="(min-width: 1160px) 1096px, 100vw"
+            placeholder={project.kicker}
+            className="object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.025]"
+          />
+        </Link>
 
-        {/* Tags + button row */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-            {project.tags.slice(0, 3).map((tag) => (
-              <div key={tag} style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', background: 'var(--input-bg)', border: '1px solid var(--card-border)', padding: '3px 10px', borderRadius: 999 }}>{tag}</div>
-            ))}
+        <div className="grid gap-8 p-6 sm:p-10 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-5">
+            <p className="m-0 flex gap-4 font-mono text-[11px] uppercase tracking-[0.12em] text-text-muted">
+              <span>{project.num}</span>
+              {project.dateAdded && <span>{project.dateAdded}</span>}
+            </p>
+            <h3 className="mb-0 mt-5 font-display text-[clamp(26px,3.4vw,38px)] font-semibold leading-tight tracking-[-0.02em] text-text-primary">
+              {project.kicker}
+            </h3>
+            <p className="mb-0 mt-1.5 text-[15px] text-text-secondary">{project.title}</p>
           </div>
-          <div style={{ flexShrink: 0, fontSize: 12, fontWeight: 700, color: '#fff', background: '#7c3aed', padding: '7px 16px', borderRadius: 8, letterSpacing: '0.01em', boxShadow: '0 4px 14px rgba(124,58,237,0.4)' }}>
-            Open Project →
+
+          <div className="lg:col-span-7">
+            <p className="m-0 text-[15.5px] leading-[1.75] text-text-secondary">{project.description}</p>
+            <ul className="m-0 mt-6 flex list-none flex-wrap gap-2 p-0 font-mono text-[11px] text-text-secondary">
+              {project.tags.map((tag) => (
+                <li key={tag} className="rounded border border-glass-border px-2 py-1">{tag}</li>
+              ))}
+            </ul>
+            <div className="mt-8 flex flex-wrap gap-x-7 gap-y-4 text-[14px] font-medium">
+              <Link href={href} className={LINK_CLASS}>Case study →</Link>
+              {project.liveUrl && (
+                <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>Live site ↗</a>
+              )}
+              {project.githubUrl && (
+                <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>GitHub ↗</a>
+              )}
+            </div>
           </div>
         </div>
-      </div>
-    </Link>
+      </SpotlightCard>
+    </article>
   );
 }
 
 export default function ProjectsSection({ projects, config }: Props) {
+  const ordered = [...projects].sort((a, b) => a.num.localeCompare(b.num));
+
   return (
-    <section id="section-projects" style={{ maxWidth: 1160, margin: '0 auto', padding: '20px 32px 110px' }}>
-      <div style={{ textAlign: 'center', marginBottom: 12 }}>
-        <h2 style={{ fontFamily: 'var(--font-space-grotesk)', fontWeight: 800, fontSize: 'clamp(32px, 5vw, 46px)', margin: 0 }}>
-          <span style={{ color: 'var(--text-primary)' }}>Featured </span>
-          <span className="shine-text">Projects</span>
-        </h2>
-      </div>
-      <div style={{ textAlign: 'center', fontSize: 15, color: 'var(--text-secondary)', marginBottom: 48 }}>{config.projectsSubtitle}</div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))', gap: '28px 24px' }}>
-        {projects.map((project) => (
-          <ProjectCard key={project.id} project={project} />
+    <section id="section-projects" className="mx-auto max-w-[1160px] px-5 py-24 sm:px-8 lg:py-32">
+      <SectionHeading index="02" label="Systems" title="Featured projects" subtitle={config.projectsSubtitle} />
+      <div className="flex flex-col gap-12 lg:gap-20">
+        {ordered.map((project) => (
+          <Reveal key={project.id}>
+            <ProjectCard project={project} />
+          </Reveal>
         ))}
       </div>
     </section>

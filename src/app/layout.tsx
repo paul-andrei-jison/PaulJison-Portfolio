@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { Space_Grotesk, Manrope } from 'next/font/google';
+import { JetBrains_Mono, Manrope, Space_Grotesk } from 'next/font/google';
+import SciFiShell from '@/components/layout/SciFiShell';
 import './globals.css';
 
 const spaceGrotesk = Space_Grotesk({
@@ -14,6 +15,11 @@ const manrope = Manrope({
   weight: ['400', '500', '600', '700', '800'],
 });
 
+const jetbrainsMono = JetBrains_Mono({
+  variable: '--font-jetbrains-mono',
+  subsets: ['latin'],
+});
+
 export const metadata: Metadata = {
   title: 'Paul Jison | Fullstack Developer',
   description: 'Fullstack developer portfolio — Paul Jison',
@@ -21,8 +27,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${spaceGrotesk.variable} ${manrope.variable}`} suppressHydrationWarning>
-      <body className="min-h-screen" suppressHydrationWarning>{children}</body>
+    <html lang="en" className={`${spaceGrotesk.variable} ${manrope.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
+      <body className="min-h-screen" suppressHydrationWarning>
+        <SciFiShell>{children}</SciFiShell>
+      </body>
     </html>
   );
 }

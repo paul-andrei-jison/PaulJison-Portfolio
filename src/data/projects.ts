@@ -6,6 +6,7 @@ const projects: Project[] = [
     num: '02',
     kicker: 'DocuMind',
     title: 'Local AI Document Q&A',
+    cover: '/assets/documind-visual.png',
     description: "A fully local Retrieval Augmented Generation (RAG) web app. Upload PDFs and text files to a vector library, then ask questions across all documents simultaneously — answered by a local LLM with no data leaving your machine.",
     tags: ['Python', 'Ollama', 'RAG', 'LLM', 'FastAPI'],
     images: [
@@ -28,6 +29,7 @@ const projects: Project[] = [
     num: '01',
     kicker: 'PixelForge',
     title: 'Screenshot to Code AI',
+    cover: '/assets/pixelforge-visual.png',
     description: "Upload a screenshot of any web UI and get clean, production-ready HTML+CSS or React components in seconds. Powered by Claude AI with live streaming output — code appears character by character as it generates. New accounts get 50 free credits with no credit card required.",
     tags: ['Next.js', 'TypeScript', 'Tailwind CSS', 'AWS Amplify', 'Claude AI'],
     images: [

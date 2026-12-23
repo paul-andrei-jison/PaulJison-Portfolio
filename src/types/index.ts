@@ -24,35 +24,21 @@ export interface AboutFact {
   text: string;
 }
 
-export interface TechChip {
-  name: string;
-  emoji: string;
-}
-
-export interface MindsetImage {
-  src: string;
+export interface AboutMetadata {
   label: string;
-  placeholder: string;
+  value: string;
 }
 
-export interface Portrait {
-  src: string;
-  placeholder: string;
+export interface AboutNarrative {
+  label: string;
+  lead: string;
+  text: string;
 }
 
 export interface AboutData {
+  metadata: AboutMetadata[];
+  narrative: AboutNarrative[];
   facts: AboutFact[];
-  craft: {
-    parts: TextPart[];
-    note: string;
-  };
-  techChips: TechChip[];
-  mindset: {
-    parts: TextPart[];
-    bottomParts: TextPart[];
-    images: MindsetImage[];
-  };
-  portraits: Portrait[];
 }
 
 // projects.ts
@@ -68,6 +54,8 @@ export interface Project {
   title: string;
   description: string;
   tags: string[];
+  /** Wide visual for the home page card; falls back to the first image. */
+  cover?: string;
   images: ProjectImage[];
   githubUrl?: string;
   liveUrl?: string;
@@ -77,32 +65,25 @@ export interface Project {
 }
 
 // skills.ts
-export interface Skill {
-  name: string;
-  emoji: string;
-}
-
-export interface SkillsData {
-  flat: Skill[];
-  rowSizes: number[];
+export interface SkillGroup {
+  label: string;
+  skills: string[];
 }
 
 // achievements.ts
-export interface AchievementItem {
-  id: string;
-  /** path inside /public — supports .jpg/.png/.pdf (e.g. '/images/achievements/cert.pdf') */
+export type CredentialCategory = 'Engineering' | 'Frontend' | 'Backend' | 'AI & Python' | 'Cloud';
+
+export interface Credential {
+  title: string;
+  /** path inside /public */
   image: string;
-  placeholder: string;
-  title?: string;
+  issued: string;
+  verifyUrl: string;
 }
 
 export interface AchievementsData {
-  featured: {
-    title: string;
-    description: string;
-    image: string;
-  };
-  items: AchievementItem[];
+  featured: Credential & { description: string };
+  items: (Credential & { id: string; category: CredentialCategory })[];
 }
 
 // links.ts

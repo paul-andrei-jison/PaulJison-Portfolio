@@ -6,7 +6,7 @@ const config: SiteConfig = {
   location: 'Davao City, Philippines',
   coordinates: 'GMT +8',
   profilePhoto: '/images/profile/pfp.jpg',
-  githubUrl: 'https://github.com/yourusername',
+  githubUrl: 'https://github.com/paul-andrei-jison',
   bookingEmail: 'paul.andrei.jison@gmail.com',
   projectsSubtitle: 'Special projects that made me confident in building software.',
   skillsSubtitle: 'The tools and technologies I use to bring products to life.',
