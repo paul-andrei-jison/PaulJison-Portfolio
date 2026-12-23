@@ -16,9 +16,10 @@ export function startSmoothScroll(): () => void {
  * Use this instead of element.scrollIntoView({ behavior: 'smooth' }): the browser's own
  * smooth scroll gets cancelled if Lenis is still easing from a previous scroll.
  */
-export function scrollToSection(id: string): void {
+export function scrollToSection(id: string, { immediate = false } = {}): void {
   const element = document.getElementById(id);
   if (!element) return;
-  if (lenis) lenis.scrollTo(element);
+  // `force` because the page may still be locked behind a full-screen view.
+  if (lenis) lenis.scrollTo(element, { immediate, force: immediate });
   else element.scrollIntoView();
 }

@@ -45,6 +45,30 @@ function playHoverClick(): void {
   oscillator.stop(now + duration);
 }
 
+/** Low, short ratchet knock, like a dial clicking into its next position. */
+function playMechanicalClick(): void {
+  if (!context) return;
+  const now = context.currentTime;
+  const duration = 0.05;
+
+  const oscillator = context.createOscillator();
+  oscillator.type = 'square';
+  oscillator.frequency.setValueAtTime(240, now);
+  oscillator.frequency.exponentialRampToValueAtTime(70, now + duration);
+
+  const filter = context.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = 1400;
+
+  const gain = context.createGain();
+  gain.gain.setValueAtTime(0.07, now);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+  oscillator.connect(filter).connect(gain).connect(context.destination);
+  oscillator.start(now);
+  oscillator.stop(now + duration);
+}
+
 /** Soft noise swept through a band-pass filter. */
 function playTransitionSweep(): void {
   if (!context) return;
@@ -75,5 +99,5 @@ function playTransitionSweep(): void {
 
 export function useSciFiAudio() {
   const isEnabled = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  return { isEnabled, toggleAudio, playHoverClick, playTransitionSweep };
+  return { isEnabled, toggleAudio, playHoverClick, playMechanicalClick, playTransitionSweep };
 }

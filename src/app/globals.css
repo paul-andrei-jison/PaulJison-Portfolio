@@ -69,6 +69,11 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Mid-transition: views stay hidden until PortalTransition lands the new one. */
+html[data-diving] [data-portal-layer] {
+  opacity: 0;
+}
+
 /* Shows an element's background only in its padding area: a gradient border. */
 .ring-mask {
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
@@ -141,4 +146,10 @@ body {
 }
 .card-hover-lg:hover {
   transform: translateY(-6px);
+}
+
+/* Ambient plasma between sections: drifts sideways on the compositor */
+@keyframes plasma-drift {
+  from { transform: translate3d(-3%, 0, 0) scale(1.08); }
+  to   { transform: translate3d(3%, 0, 0) scale(1.08); }
 }

@@ -252,7 +252,7 @@ export default function NavPill() {
   };
 
   return (
-    <nav className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2">
+    <nav className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 max-[374px]:scale-[0.86]">
       <motion.div
         ref={dockRef}
         className={cn(

@@ -1,6 +1,7 @@
 'use client';
 import { useRef, useEffect } from 'react';
 import type { SiteConfig } from '@/types';
+import { usePortal } from '@/components/ui/PortalTransition';
 import ScrambleText from '@/components/ui/ScrambleText';
 import { useAIChat, type ModelStatus } from '@/hooks/useAIChat';
 import { useSciFiAudio } from '@/hooks/useSciFiAudio';
@@ -25,6 +26,7 @@ const CHIP_CLASS =
 export default function HeroSection({ config }: Props) {
   const { messages, ask, retry, modelStatus, downloadPct, hasPendingMessage } = useAIChat();
   const { playHoverClick } = useSciFiAudio();
+  const dive = usePortal();
   const transcriptRef = useRef<HTMLDivElement>(null);
 
   // Scroll the transcript itself, so new messages never move the page.
@@ -50,7 +52,7 @@ export default function HeroSection({ config }: Props) {
       className="mx-auto flex min-h-screen max-w-[1160px] flex-col justify-center px-5 pb-32 pt-16 sm:px-8 sm:pt-24"
     >
       <div className="motion-safe:animate-[fadeUp_0.7s_ease_both]">
-        <p className="m-0 font-mono text-[11px] tracking-[0.16em] text-text-muted">
+        <p className="m-0 font-mono text-[11px] tracking-[0.16em] text-text-muted max-[359px]:tracking-[0.05em]">
           <ScrambleText text="DAVAO CITY · GMT+8 · FULL-STACK → ML" duration={1.1} />
         </p>
         <h1 className="mb-0 mt-6 font-display text-[clamp(48px,9vw,96px)] font-bold leading-[0.98] tracking-[-0.035em] text-text-primary">
@@ -114,7 +116,7 @@ export default function HeroSection({ config }: Props) {
             <button
               type="button"
               onMouseEnter={playHoverClick}
-              onClick={() => { playHoverClick(); scrollToSection('section-projects'); }}
+              onClick={(e) => dive(e.currentTarget, () => scrollToSection('section-projects', { immediate: true }))}
               className={CHIP_CLASS}
             >
               See projects ↓

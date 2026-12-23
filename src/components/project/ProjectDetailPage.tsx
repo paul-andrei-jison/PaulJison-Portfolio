@@ -1,10 +1,13 @@
 'use client';
 import { useState } from 'react';
-import Link from 'next/link';
 import type { Project } from '@/types';
 import ImageWithFallback from '@/components/ui/ImageWithFallback';
+import { PortalLink } from '@/components/ui/PortalTransition';
+import { useDimension } from '@/context/DimensionContext';
+import { DIMENSIONS } from '@/data/dimensions';
 
 export default function ProjectDetailPage({ project }: { project: Project }) {
+  const { activeDimension } = useDimension();
   const [activeImg, setActiveImg] = useState(0);
   const total = project.images.length;
 
@@ -12,14 +15,15 @@ export default function ProjectDetailPage({ project }: { project: Project }) {
   const next = () => setActiveImg((i) => (i + 1) % total);
 
   return (
-    <main style={{ minHeight: '100vh', color: 'var(--text-primary)' }}>
+    <main data-portal-layer style={{ minHeight: '100vh', color: 'var(--text-primary)' }}>
       <div style={{ maxWidth: 860, margin: '0 auto', padding: '40px 24px 100px' }}>
 
         {/* Back */}
-        <Link
+        <PortalLink
           href="/"
+          direction={-1}
           style={{
-            display: 'inline-flex', alignItems: 'center', gap: 6,
+            display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 44,
             fontSize: 14, fontWeight: 600, color: 'var(--text-muted)',
             textDecoration: 'none', marginBottom: 40,
             transition: 'color 0.2s',
@@ -30,8 +34,8 @@ export default function ProjectDetailPage({ project }: { project: Project }) {
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
             <path d="M10 3L5 8L10 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          Back to Portfolio
-        </Link>
+          {activeDimension === 'home' ? 'Back to Portfolio' : `Back to ${DIMENSIONS[activeDimension].title}`}
+        </PortalLink>
 
         {/* Header */}
         <div style={{ marginBottom: 32 }}>
